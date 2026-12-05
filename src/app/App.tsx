@@ -1,11 +1,11 @@
-import { Button } from '@/shared/ui/button.tsx'
+import { BrowserRouter } from 'react-router'
 
-function App() {
-  return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Button>FinHabit</Button>
-      </div>
-  )
+import { AppRouter } from '@/app/router/AppRouter'
+
+export default function App() {
+    return (
+        <BrowserRouter>
+            <AppRouter />
+        </BrowserRouter>
+    )
 }
-
-export default App
