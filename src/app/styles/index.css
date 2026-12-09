@@ -2,14 +2,54 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/figtree";
 
 @custom-variant dark (&:is(.dark *));
 
+@theme static {
+    --font-sans: 'Inter Variable', Inter, sans-serif;
+
+    --text-welcome-title: 2.625rem;
+    --text-welcome-title--line-height: 3rem;
+    --text-welcome-title--font-weight: 600;
+    --text-page-title: 1.75rem;
+    --text-page-title--line-height: 2.25rem;
+    --text-page-title--font-weight: 600;
+    --text-metric-value: 1.875rem;
+    --text-metric-value--line-height: 2.25rem;
+    --text-metric-value--font-weight: 600;
+    --text-card-title: 1.25rem;
+    --text-card-title--line-height: 1.75rem;
+    --text-card-title--font-weight: 600;
+    --text-section-title: 1.125rem;
+    --text-section-title--line-height: 1.5rem;
+    --text-section-title--font-weight: 600;
+    --text-button: 1rem;
+    --text-button--line-height: 1.5rem;
+    --text-button--font-weight: 600;
+    --text-body: 0.875rem;
+    --text-body--line-height: 1.25rem;
+    --text-body--font-weight: 400;
+    --text-caption: 0.75rem;
+    --text-caption--line-height: 1rem;
+    --text-caption--font-weight: 400;
+    --text-label: 0.75rem;
+    --text-label--line-height: 1rem;
+    --text-label--font-weight: 600;
+
+    --spacing-page: --spacing(5);
+    --spacing-card: --spacing(4);
+    --spacing-card-accent: var(--spacing-page);
+    --spacing-button: 3.375rem;
+    --spacing-progress: --spacing(2);
+    --radius-card: 1rem;
+    --radius-card-accent: 1.25rem;
+    --radius-button: var(--radius-card);
+    --radius-progress: 0.25rem;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Figtree Variable', sans-serif;
-    --font-navigation: 'Inter Variable', 'Inter', sans-serif;
+    --font-navigation: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -42,6 +82,9 @@
     --color-foreground: var(--foreground);
     --color-background: var(--background);
     --color-soft: var(--soft);
+    --color-dark-green: var(--dark-green);
+    --color-lime: var(--lime);
+    --color-gold: var(--gold);
     --color-income: var(--income);
     --color-expense: var(--expense);
     --color-transfer: var(--transfer);
@@ -55,22 +98,22 @@
 }
 
 :root {
-    --background: #ffffff;
-    --foreground: #172c25;
-    --card: oklch(1 0 0);
+    --background: #F5F7F2;
+    --foreground: #172C25;
+    --card: var(--color-white);
     --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
+    --popover: var(--color-white);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: #21694c;
-    --primary-foreground: #ffffff;
+    --primary: #21694C;
+    --primary-foreground: var(--color-white);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: #5e7168;
+    --muted: var(--soft);
+    --muted-foreground: #5E7168;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: #dce5dc;
+    --border: #DCE5DC;
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
     --chart-1: oklch(0.87 0 0);
@@ -79,7 +122,10 @@
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
     --radius: 0.625rem;
-    --soft: #e5f0e4;
+    --soft: #E5F0E4;
+    --dark-green: #153D30;
+    --lime: #C9F075;
+    --gold: #F9E9B9;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
@@ -128,6 +174,7 @@
     --income: #4ade80;
     --expense: #f87171;
     --transfer: #60a5fa;
+    --soft: var(--muted);
 }
 
 @layer base {
