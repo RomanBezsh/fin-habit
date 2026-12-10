@@ -6,16 +6,16 @@ import { navigationItems } from '../config/navigation'
 
 export function BottomNavigation() {
     return (
-        <nav aria-label="Основна навігація" className="shrink-0 border-t border-border bg-background">
-            <div className="grid h-[76px] grid-cols-4">
+        <nav aria-label="Основна навігація" className="shrink-0 border-t border-border bg-card">
+            <div className="grid h-[75px] grid-cols-4">
                 {navigationItems.map(({ path, label, icon: Icon }) => (
                     <NavLink
                         key={path}
                         to={path}
                         end={path === '/'}
                         className={({ isActive }) => cn(
-                            'flex flex-col items-center gap-0.5 pt-2',
-                            'font-navigation text-[11px] font-semibold leading-normal',
+                            'flex flex-col items-center gap-[7px] pt-[7px]',
+                            'font-navigation text-[11px]/[13px] font-semibold',
                             'text-muted-foreground transition-colors duration-200',
                             isActive ? 'text-primary' : 'hover:text-primary',
                         )}

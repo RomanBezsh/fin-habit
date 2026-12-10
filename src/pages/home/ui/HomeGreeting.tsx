@@ -1,11 +1,11 @@
 export function HomeGreeting() {
     return (
-        <section>
-            <h2 className="text-sm text-muted-foreground flex items-center">Вітаємо! <span>👋</span></h2>
-            <h1 className="text-2xl font-semibold">
+        <header>
+            <p className="text-sm/[17px] text-muted-foreground">Вітаємо! 👋</p>
+            <h1 className="mt-1.5 text-[32px]/[39px] font-semibold">
                 Маленькі кроки.<br />
                 Великі зміни.
             </h1>
-        </section>
-    );
+        </header>
+    )
 }
