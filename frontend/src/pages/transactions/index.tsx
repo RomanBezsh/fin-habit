@@ -1,3 +1,1 @@
-export function TransactionsPage() {
-    return <h1>Транзакції</h1>
-}
+export { AcademyPage as TransactionsPage } from './Academy'

@@ -22,7 +22,7 @@ export default function ContinueLearningSection() {
                 size="primary"
                 className="mt-2.5 w-full"
                 nativeButton={false}
-                render={<Link to="/transactions" />}
+                render={<Link to="/transactions/module/2/lesson/3" />}
             >
                 Продовжити урок
             </Button>

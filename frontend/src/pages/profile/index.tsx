@@ -1,3 +1,1 @@
-export function ProfilePage() {
-    return <h1>Профіль</h1>
-}
+export { ProfilePage } from './Profile'

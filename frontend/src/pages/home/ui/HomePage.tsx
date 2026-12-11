@@ -37,9 +37,11 @@ export function HomePage() {
                 <h2 id="practice-title" className="text-section-title leading-[22px]">Практика</h2>
 
                 <div className="mt-2 grid grid-cols-2 gap-2.5">
-                    <Card size="accent" className="min-h-25 gap-0 bg-soft px-4 pt-[15px] pb-5 text-foreground ring-0">
-                        <PracticeCardContent label="СИМУЛЯТОР" title="Рішення" description="Життєві кейси" />
-                    </Card>
+                    <Link to="/simulator" className="group rounded-card-accent focus-visible:outline-2 focus-visible:outline-primary">
+                        <Card size="accent" className="h-full min-h-25 gap-0 bg-soft px-4 pt-[15px] pb-5 text-foreground ring-0 group-hover:brightness-95">
+                            <PracticeCardContent label="СИМУЛЯТОР" title="Рішення" description="Життєві кейси" />
+                        </Card>
+                    </Link>
 
                     <Link to="/analytics" className="group rounded-card-accent focus-visible:outline-2 focus-visible:outline-primary">
                         <Card size="accent" className="h-full min-h-25 gap-0 bg-gold px-4 pt-[15px] pb-5 text-foreground ring-0 group-hover:brightness-95 dark:bg-card">

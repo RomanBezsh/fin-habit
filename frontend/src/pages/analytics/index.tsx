@@ -1,3 +1,1 @@
-export function AnalyticsPage() {
-    return <h1>Аналітика</h1>
-}
+export { FinancePage as AnalyticsPage } from './Finance'
