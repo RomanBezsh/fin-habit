@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FinHabit.Api/FinHabit.Api.csproj" />
+  </Folder>
+</Solution>
