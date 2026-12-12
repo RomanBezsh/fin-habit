@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FinHabit.Api/FinHabit.Api.csproj" />
+    <Project Path="src/FinHabit.Application/FinHabit.Application.csproj" />
+    <Project Path="src/FinHabit.Domain/FinHabit.Domain.csproj" />
+    <Project Path="src/FinHabit.Infrastructure/FinHabit.Infrastructure.csproj" />
+  </Folder>
+</Solution>
