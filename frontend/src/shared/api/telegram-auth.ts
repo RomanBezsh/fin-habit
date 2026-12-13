@@ -1,5 +1,5 @@
 type TelegramWindow = Window & { Telegram?: { WebApp?: { initData: string } } }
-type CurrentUser = { firstName: string }
+type CurrentUser = { firstName: string; accessToken: string }
 
 let currentUser: Promise<CurrentUser> | undefined
 
@@ -18,7 +18,7 @@ async function signIn(initData: string): Promise<CurrentUser> {
     })
     if (!profile.ok) throw new Error('Could not load the signed-in user')
 
-    return profile.json() as Promise<CurrentUser>
+    return { firstName: (await profile.json()).firstName, accessToken }
 }
 
 export async function getTelegramUser(): Promise<CurrentUser | undefined> {

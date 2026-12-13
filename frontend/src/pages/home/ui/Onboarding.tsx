@@ -85,7 +85,7 @@ export function OnboardingResultPage() {
         </Panel>
         <h2 className="mt-3 text-section-title">Твій план</h2>
         <ListItem index="01" title={goals[Number(state?.goal)]?.[0] ?? 'Бюджет та звички'} to="/transactions" />
-        <ListItem index="02" title="Фінансова подушка" to="/transactions/module/2/lesson/3" />
+        <ListItem index="02" title="Перший запас" to="/transactions/module/3/lesson/1" />
     </Screen>
 }
 

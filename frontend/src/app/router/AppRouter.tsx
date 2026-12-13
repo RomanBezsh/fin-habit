@@ -18,7 +18,7 @@ export function AppRouter() {
                 <Route index element={<HomePage />} />
                 <Route path="transactions" element={<TransactionsPage />} />
                 <Route path="analytics" element={<AnalyticsPage />} />
-                <Route path="analytics/empty" element={<FinancePage empty />} />
+                <Route path="analytics/empty" element={<FinancePage />} />
                 <Route path="profile" element={<ProfilePage />} />
             </Route>
             <Route element={<AppLayout back="/" />}>

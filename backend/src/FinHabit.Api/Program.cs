@@ -14,7 +14,7 @@ var frontendOrigin = builder.Configuration["Frontend:Origin"];
 if (!string.IsNullOrWhiteSpace(frontendOrigin))
 {
     builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-        policy.WithOrigins(frontendOrigin).WithHeaders("Authorization", "Content-Type").WithMethods("GET", "POST")));
+        policy.WithOrigins(frontendOrigin).WithHeaders("Authorization", "Content-Type").WithMethods("GET", "POST", "PUT", "DELETE")));
 }
 
 var app = builder.Build();

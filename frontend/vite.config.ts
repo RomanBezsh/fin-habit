@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
@@ -10,4 +10,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    port: 5173,
+    strictPort: true,
+    allowedHosts: [loadEnv('development', import.meta.dirname, 'TUNNEL_').TUNNEL_HOST].filter(Boolean),
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5028',
+        changeOrigin: true,
+      },
+    },
+  }
 })

@@ -1,6 +1,20 @@
-@server_HostAddress = http://localhost:5026
+@server_HostAddress = http://localhost:5028
 
-GET {{server_HostAddress}}/weatherforecast/
-Accept: application/json
+### Academy catalog (guest)
+GET {{server_HostAddress}}/api/learning
 
-###
+### First lesson
+GET {{server_HostAddress}}/api/learning/lessons/M01L01
+
+### Guest submission. This does not change any user progress.
+POST {{server_HostAddress}}/api/learning/lessons/M01L01/quiz
+Content-Type: application/json
+
+{
+  "version": 1,
+  "answers": {
+    "M01L01Q1": "A",
+    "M01L01Q2": "B",
+    "M01L01Q3": "C"
+  }
+}

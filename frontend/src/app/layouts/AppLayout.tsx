@@ -6,10 +6,14 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { BottomNavigation } from '@/widgets/bottom-navigation'
 
 export function AppLayout({ back, navigation = true }: { back?: string | number; navigation?: boolean }) {
-    const { pathname } = useLocation()
+    const { pathname, search } = useLocation()
     const navigate = useNavigate()
     const nativeBack = useSignal(backButton.isMounted)
-    const backPath = typeof back === 'number' ? pathname.split('/').slice(0, -back).join('/') : back
+    const destination = typeof back === 'number' ? pathname.split('/').slice(0, -back).join('/') : back
+
+    const month = new URLSearchParams(search).get('month')
+    const backPath = destination?.startsWith('/analytics') && month
+        ? destination + '?month=' + encodeURIComponent(month) : destination
 
     useEffect(() => {
         if (!nativeBack) return

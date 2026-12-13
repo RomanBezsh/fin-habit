@@ -1,139 +1,168 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { BookOpen, CheckCircle2, ExternalLink, RotateCcw } from 'lucide-react'
+import { overview, useCatalog, useLesson, useQuiz, type Lesson } from '@/shared/api/learning'
 import { Button } from '@/shared/ui/button'
 import { Choices, ListItem, Meter, Panel, Screen, ScreenLink } from '@/shared/ui/screen'
 
-const modules = [
-    ['Основи фінансів', 'Гроші та звички', 'Основи бюджету', 'Доходи й витрати', 'Фінансовий план'],
-    ['Заощадження', 'Потреби та бажання', 'Правило 50 / 30 / 20', 'Фінансова подушка', 'План накопичень'],
-    ['Банки та кредити', 'Банківські рахунки', 'Кредитна ставка', 'Вартість кредиту', 'Кредитна історія'],
-    ['Інвестиції', 'Ризик і дохідність', 'Акції та облігації', 'Диверсифікація', 'Інвестиційний план'],
-    ['Фінансова безпека', 'Захист даних', 'Ознаки шахрайства', 'Безпечні платежі', 'Підозрілі пропозиції'],
-]
-const completed = [4, 2, 0, 0, 0]
-const reserveLesson = '/transactions/module/2/lesson/3'
+const number = (value: number) => String(value).padStart(2, '0')
 
-function LearningProgress({ label, detail, value }: { label: string; detail: string; value: number }) {
+export function Loading({ query }: { query: { isError: boolean; refetch: () => unknown } }) {
+    if (!query.isError) return <p role="status" className="py-4 text-body">Завантажуємо навчання…</p>
+    return <Panel><p role="alert">Не вдалося завантажити курс. Перевір з’єднання або відкрий застосунок знову.</p>
+        <Button className="mt-3" onClick={() => query.refetch()}>Повторити</Button></Panel>
+}
+
+function Progress({ done, total, note }: { done: number; total: number; note: string }) {
     return <Panel tone="dark" className="mb-1.5">
-        <p className="text-label text-lime">{label}</p>
-        <p className="mt-1 mb-2 text-card-title">{detail}</p>
-        <Meter value={value} label={label} dark />
+        <p className="text-label text-lime">ТВІЙ ПРОГРЕС</p>
+        <div className="my-2 flex flex-wrap items-center justify-between gap-1">
+            <p className="text-card-title">{done} / {total} уроків</p><span className="text-body">{note}</span>
+        </div>
+        <Meter value={Math.round(done * 100 / total)} label="Завершені уроки" dark />
     </Panel>
 }
 
 export function AcademyPage() {
-    return <Screen title="Академія" description="5 модулів • навчайся у своєму темпі">
-        <LearningProgress label="ТВІЙ ШЛЯХ" detail="8 / 20 уроків" value={40} />
-        {modules.map(([title], index) => <ListItem key={title} index={`0${index + 1}`} title={title}
-            detail={`${completed[index]} / 4 уроки${index === 0 ? ' • завершено' : index === 1 ? ' • у процесі' : ''}`}
-            to={`/transactions/module/${index + 1}`} />)}
+    const catalog = useCatalog()
+    const course = catalog.data
+    if (!course) return <Loading query={catalog} />
+    const { total, maxXp } = overview(course)
+    return <Screen title="Академія" description={course.modules.length + ' модулів · ' + maxXp + ' XP за весь курс'}>
+        <Progress done={course.completed.length} total={total} note={course.xp + ' XP'} />
+        {!course.signedIn && <p className="text-caption text-muted-foreground">Гостьовий режим · Прогрес зберігається лише в цьому браузері.</p>}
+        {course.modules.map(m => {
+            const done = m.lessons.filter(l => course.completed.includes(l.id)).length
+            return <ListItem key={m.id} index={done === m.lessons.length ? '✓' : number(m.order)} title={m.title}
+                detail={done + ' / ' + m.lessons.length + ' уроків · ' + m.lessons.reduce((sum, l) => sum + l.durationMinutes, 0) + ' хв'}
+                to={'/transactions/module/' + m.order} />
+        })}
+        <p className="py-2 text-caption text-muted-foreground">{course.notice}</p>
     </Screen>
 }
 
 export function ModulePage() {
     const { moduleId } = useParams()
-    const index = Number(moduleId) - 1
-    const module = modules[index]
-    if (!module) return <Navigate to="/transactions" replace />
-    const [title, ...lessons] = module
-    const done = completed[index]
-    const path = `/transactions/module/${moduleId}/lesson/`
-    return <Screen title={title} description={`Модуль 0${moduleId} • 4 уроки`}
-        footer={<ScreenLink to={path + Math.min(done + 1, 4)}>Почати урок</ScreenLink>}>
-        <LearningProgress label="ТВІЙ ПРОГРЕС" detail={`${done} з 4 завершено`} value={done * 25} />
-        {lessons.map((lesson, i) => <ListItem key={lesson} index={i < done ? '✓' : `0${i + 1}`} title={lesson}
-            detail={i < done ? 'Пройдено • +50 XP' : `${i === 3 ? 6 : 5} хв • +50 XP`} to={path + (i + 1)} />)}
+    const catalog = useCatalog()
+    const course = catalog.data
+    if (!course) return <Loading query={catalog} />
+    const mod = course.modules.find(m => String(m.order) === moduleId)
+    if (!mod) return <Navigate to="/transactions" replace />
+    const path = '/transactions/module/' + moduleId + '/lesson/'
+    const remaining = mod.lessons.filter(l => !course.completed.includes(l.id))
+    const done = mod.lessons.length - remaining.length
+    return <Screen title={mod.title} description={mod.outcome}
+        footer={<ScreenLink to={path + (remaining[0]?.order ?? 1)}>{!remaining.length ? 'Повторити модуль' : done ? 'Продовжити' : 'Почати урок'}</ScreenLink>}>
+        <Progress done={done} total={mod.lessons.length} note={'Модуль ' + number(mod.order)} />
+        {mod.lessons.map(l => {
+            const passed = course.completed.includes(l.id)
+            return <ListItem key={l.id} index={passed ? '✓' : number(l.order)} title={l.title} to={path + l.order}
+                detail={passed ? 'Пройдено · ' + l.xp + ' XP' : l.durationMinutes + ' хв · +' + l.xp + ' XP'} />
+        })}
     </Screen>
 }
 
-const lessonNotes = [
-    ['Відстежуй регулярні витрати, щоб помітити власні фінансові звички.', 'Запиши доходи й витрати та розподіли гроші за пріоритетами.', 'Порівняй отримані доходи з витратами за місяць.', 'Запиши фінансові цілі, потрібні суми й терміни.'],
-    ['Відділи обов’язкові потреби від витрат, які можна відкласти.', 'Розподіли дохід між потребами, бажаннями та заощадженнями.', 'Це запас грошей, який допомагає пережити непередбачені витрати без боргів.', 'Визнач щомісячний внесок і відстежуй залишок до цілі.'],
-    ['Перевір тарифи на перекази та обслуговування рахунку.', 'Річна ставка показує, скільки відсотків нараховують за рік.', 'Порівняй відсотки, комісії та загальну суму виплат.', 'Вчасні платежі допомагають підтримувати кредитну історію.'],
-    ['Вища очікувана дохідність зазвичай супроводжується вищим ризиком.', 'Акція дає частку в компанії. Облігація є борговим зобов’язанням.', 'Розподіл грошей між активами зменшує залежність від одного з них.', 'Визнач строк, мету та прийнятний ризик.'],
-    ['Використовуй унікальні паролі та двофакторну автентифікацію.', 'Терміновість і вимога назвати код можуть свідчити про шахрайство.', 'Перевір одержувача та суму перед підтвердженням платежу.', 'Перевір пропозицію через офіційні канали перед переказом.'],
-]
+function Example({ lesson }: { lesson: Lesson }) {
+    return <Panel tone="soft">
+        <h2 className="mb-2 flex items-center gap-2 font-semibold"><BookOpen size={18} /> Приклад</h2>
+        <p>{lesson.examples[0].scenario}</p>
+    </Panel>
+}
 
-const reserveQuestions = [
-    { title: 'Для чого потрібна фінансова подушка?', options: ['Для щоденних покупок', 'Для непередбачених витрат', 'Для обов’язкового кредиту', 'Для спонтанних витрат'], correct: 1 },
-    { title: 'Твої обов’язкові витрати — 10 000 ₴ на місяць. Який резерв на 3 місяці?', options: ['10 000 ₴', '20 000 ₴', '30 000 ₴', '50 000 ₴'], correct: 2 },
-    { title: 'Де варто тримати фінансову подушку?', options: ['Разом із грошима на щоденні витрати', 'У важкодоступних активах', 'На кредитній картці', 'Окремо й у доступному місці'], correct: 3 },
-]
+function Quiz({ lesson }: { lesson: Lesson }) {
+    const [answers, setAnswers] = useState<Record<string, string>>({})
+    const submit = useQuiz(lesson)
+    const navigate = useNavigate()
+    const { pathname } = useLocation()
+    const count = Object.keys(answers).length
+    const total = lesson.questions.length
+    function check() {
+        submit.mutate(answers, { onSuccess(result) {
+            if (result.passed) navigate(pathname.replace(/quiz$/, 'complete'), {
+                replace: true, state: { awarded: result.awardedXp, lessonId: lesson.id, feedback: result.feedback },
+            })
+            else document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })
+        } })
+    }
+    return <Screen title="Перевір себе" description={lesson.title}
+        footer={<>
+            {submit.isError && <p role="alert">Не вдалося зберегти результат. Перевір з’єднання та повтори спробу.</p>}
+            <Button size="primary" disabled={count !== total || submit.isPending} onClick={check}>
+                {submit.isPending ? 'Перевіряємо…' : submit.data ? 'Перевірити ще раз' : 'Перевірити відповіді'}
+            </Button>
+        </>}>
+        <Meter value={Math.round(100 * count / total)} label="Дано відповідей" />
+        {submit.data && <Panel tone="gold"><p role="status">Правильно {submit.data.feedback.filter(f => f.correct).length} з {total}. Виправ відповіді та спробуй ще раз.</p></Panel>}
+        <Example lesson={lesson} />
+        {lesson.questions.map((q, i) => {
+            const feedback = submit.data?.feedback.find(f => f.id === q.id)
+            return <fieldset key={q.id} disabled={submit.isPending} className="mt-3 min-w-0">
+                <legend className="mb-3 text-section-title">{i + 1}. {q.prompt}</legend>
+                <Choices options={q.options.map(o => o.text)} value={q.options.findIndex(o => o.id === answers[q.id])}
+                    onChange={index => setAnswers({ ...answers, [q.id]: q.options[index].id })} />
+                {feedback && submit.variables?.[q.id] === answers[q.id] &&
+                    <Panel tone={feedback.correct ? 'soft' : 'gold'} className="mt-2 text-body">
+                        <strong>{feedback.correct ? 'Правильно. ' : 'Спробуй ще раз. '}</strong>{feedback.explanation}
+                    </Panel>}
+            </fieldset>
+        })}
+    </Screen>
+}
 
 export function LessonPage({ quiz = false }: { quiz?: boolean }) {
     const { moduleId, lessonId } = useParams()
-    const [choice, select] = useState(-1)
-    const [step, setStep] = useState(0)
-    const [score, setScore] = useState(0)
-    const navigate = useNavigate()
-    const moduleIndex = Number(moduleId) - 1
-    const lessonIndex = Number(lessonId) - 1
-    const title = modules[moduleIndex]?.[lessonIndex + 1]
-    const notes = lessonNotes[moduleIndex]
-    if (!title || !notes?.[lessonIndex]) return <Navigate to="/transactions" replace />
-    const path = `/transactions/module/${moduleId}/lesson/${lessonId}`
-    const reserve = path === reserveLesson
-    if (quiz) {
-        const questions = reserve ? reserveQuestions : [{ title: `Яка порада відповідає темі «${title}»?`, options: notes, correct: lessonIndex }]
-        const question = questions[step]
-        function answer() {
-            const correct = score + Number(choice === question.correct)
-            if (step + 1 === questions.length) {
-                navigate(path + '/complete', { state: { correct, total: questions.length } })
-                return
-            }
-            setScore(correct)
-            select(-1)
-            setStep(step + 1)
-        }
-        return <Screen title="Закріпимо знання" description={`Питання ${step + 1} із ${questions.length}`}
-            footer={<Button size="primary" disabled={choice < 0} onClick={answer}>Перевірити</Button>}>
-            <Meter value={Math.round((step + 1) / questions.length * 100)} label="Прогрес тесту" />
-            <h2 className="mt-4 mb-5 text-card-title">{question.title}</h2>
-            <Choices options={question.options} value={choice} onChange={select} />
-        </Screen>
-    }
-    return <Screen footer={<ScreenLink to={path + '/quiz'}>Далі</ScreenLink>}>
-        <p className="text-label text-muted-foreground">УРОК {lessonId} / 4 • КРОК 1 / 3</p>
-        <Meter value={33} label="Прогрес уроку" />
-        <h1 className="mt-3 max-w-72 text-[34px]/[1.18] font-semibold">{title}</h1>
-        <p className="text-muted-foreground">{notes[lessonIndex]}</p>
-        {reserve && <>
-            <Panel tone="dark" className="mt-8 p-5">
-                <p className="text-label text-lime">ПРИКЛАД</p>
-                <p className="mt-3 text-[34px]/[1.25] font-semibold">18 000 ₴ × 3<br /><span className="text-lime">= 54 000 ₴</span></p>
-                <p className="mt-4 text-body">Резерв на 3 місяці витрат</p>
-            </Panel>
-            <h2 className="mt-3 text-section-title">Як почати?</h2>
-            <p>Відкладай посильну суму після кожного доходу. Тримай резерв доступним і окремо від щоденних витрат.</p>
-        </>}
+    const { catalog, lesson, item } = useLesson(moduleId, lessonId)
+    if (!catalog.data) return <Loading query={catalog} />
+    if (!item) return <Navigate to="/transactions" replace />
+    const l = lesson.data
+    if (!l) return <Loading query={lesson} />
+    if (quiz) return <Quiz lesson={l} />
+    return <Screen title={l.title} description={'Модуль ' + moduleId + ' · Урок ' + lessonId + ' · ' + l.durationMinutes + ' хв · ' + l.xp + ' XP'}
+        footer={<ScreenLink to={'/transactions/module/' + moduleId + '/lesson/' + lessonId + '/quiz'}>Перейти до тесту</ScreenLink>}>
+        <Panel tone="dark"><p className="mb-1 text-label text-lime">МЕТА УРОКУ</p>{l.objective}</Panel>
+        <p className="py-2 leading-6">{l.theory}</p>
+        <Example lesson={l} />
+        <Panel>
+            <h2 className="mb-2 text-section-title">Спробуй самостійно</h2>
+            <p>{l.practice.task}</p>
+            <details className="mt-3 border-t pt-3"><summary className="cursor-pointer font-semibold text-primary">Звірити розв’язок</summary>
+                <p className="mt-2">{l.practice.solution}</p></details>
+        </Panel>
+        <h2 className="mt-2 text-section-title">Що запам’ятати</h2>
+        <ul className="grid list-disc gap-1 pl-5">{l.takeaways.map(t => <li key={t}>{t}.</li>)}</ul>
+        <details className="mt-1 text-body"><summary className="cursor-pointer font-semibold">Джерела ({l.sources.length})</summary>
+            {l.sources.map(s => <a key={s.id} className="mt-3 flex items-center gap-2 text-primary underline" href={s.url} target="_blank" rel="noreferrer">
+                <ExternalLink className="size-4 shrink-0" />{s.title}</a>)}
+        </details>
     </Screen>
 }
 
 export function LessonCompletePage() {
     const { moduleId, lessonId } = useParams()
+    const { catalog, lesson, item } = useLesson(moduleId, lessonId)
     const { state } = useLocation()
-    const correct = Number(state?.correct ?? 0)
-    const total = Number(state?.total ?? 1)
-    const path = `/transactions/module/${moduleId}`
-    const next = Number(lessonId) + 1
-    const nextTitle = modules[Number(moduleId) - 1]?.[next]
-    const nextPath = nextTitle ? `${path}/lesson/${next}` : '/transactions'
-    return <Screen footer={<>
-        <ScreenLink to={nextPath}>Далі навчатися</ScreenLink>
-        <ScreenLink to="/" secondary>На головну</ScreenLink>
+    const course = catalog.data
+    if (!course) return <Loading query={catalog} />
+    if (!item || !course.completed.includes(item.id)) return <Navigate to="/transactions" replace />
+    const l = lesson.data
+    if (!l) return <Loading query={lesson} />
+    const { next } = overview(course)
+    const award = state?.lessonId === l.id && state.awarded > 0
+    return <Screen title="Урок пройдено!" description={l.title} footer={<>
+        {next && <ScreenLink to={'/transactions/module/' + next.moduleOrder + '/lesson/' + next.order}>Наступний урок</ScreenLink>}
+        <ScreenLink to="/transactions" secondary>До академії</ScreenLink>
     </>}>
-        <Panel tone="dark" className="mt-4 grid min-h-[250px] content-center gap-3 p-5">
-            <p className="text-label text-lime">УРОК ЗАВЕРШЕНО</p>
-            <p className="text-[78px]/[1.1] font-semibold text-lime">{correct === total ? '+50' : '+0'} <small className="text-[30px] text-white">XP</small></p>
-            <h1 className="text-page-title">{correct ? 'Чудова робота!' : 'Спробуй ще раз'}</h1>
-            <p className="text-body">Ще один крок до фінансової свободи.</p>
+        <Panel tone="dark">
+            <div className="flex items-center gap-2 text-card-title text-lime">
+                {award ? <CheckCircle2 /> : <RotateCcw />}{award ? '+' + l.xp + ' XP' : 'Урок уже зараховано'}
+            </div>
+            <p className="mt-2">Усі відповіді правильні · Усього {course.xp} XP</p>
+            {!next && <p className="mt-2">Вітаємо! Ти завершив увесь курс.</p>}
         </Panel>
-        <div className="grid grid-cols-2 gap-2.5">
-            <Panel className="min-h-[92px]"><p className="text-caption text-muted-foreground">Правильні відповіді</p><p className="text-card-title">{correct} / {total}</p></Panel>
-            <Panel><p className="text-caption text-muted-foreground">Серія</p><p className="text-card-title">8 днів</p></Panel>
-        </div>
-        <h2 className="mt-3 text-section-title">Твоя наступна ціль</h2>
-        <ListItem index={nextTitle ? `0${next}` : '↗'} title={nextTitle ?? 'Академія'} detail={nextTitle ? `Модуль ${moduleId} • ${next === 4 ? 6 : 5} хвилин` : 'Обрати наступний модуль'} to={nextPath} />
+        {state?.lessonId === l.id && l.questions.map((q, i) => <details key={q.id} className="rounded-card bg-card p-4">
+            <summary className="cursor-pointer font-semibold">{q.prompt}</summary>
+            <p className="mt-2">{state.feedback?.[i]?.explanation}</p>
+        </details>)}
+        <Panel tone="soft"><h2 className="mb-2 text-section-title">Ще одна ситуація</h2>{l.examples[1]?.scenario}</Panel>
     </Screen>
 }
